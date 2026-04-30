@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Markdown support -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            AI Assistant
+        </div>
+
+        <button class="new-chat" onclick="newChat()">
+            + New Chat
+        </button>
+
+        <input type="text" placeholder="Search chats" class="search">
+
+        <div class="chat-list">
+
+            {% for chat in chats %}
+
+            <div class="chat-item">
+
+                <span onclick="loadChat({{chat.id}})">
+                    {{chat.title}}
+                </span>
+
+                <button class="chat-menu-btn" onclick="toggleMenu({{chat.id}})">
+                    ⋯
+                </button>
+
+                <div id="menu-{{chat.id}}" class="chat-menu">
+                    <button onclick="shareChat({{chat.id}})">Share</button>
+                    <button onclick="renameChat({{chat.id}})">Rename</button>
+                    <button onclick="pinChat({{chat.id}})">Pin</button>
+                    <button onclick="deleteChat({{chat.id}})">Delete</button>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- PROFILE -->
+
+        <div class="profile">
+            <div class="avatar">R</div>
+            <div>
+                <div class="name">{{current_user.username}}</div>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= MAIN ================= -->
+
+    <div class="main">
+
+        <div class="chat-header">
+            AI Assistant
+        </div>
+
+        <!-- ================= MESSAGES ================= -->
+
+        <div id="messages" class="messages">
+
+            {% if messages %}
+
+            {% for msg in messages %}
+
+            <div class="message-row {{msg.role}}">
+                
+                <div class="message {{msg.role}}">
+                    
+                    {% if msg.content.endswith('.jpg') or msg.content.endswith('.png') or msg.content.endswith('.jpeg') %}
+                        <img src="{{msg.content}}" class="chat-image">
+                    {% else %}
+                        <div class="md-content" data-content="{{ msg.content | e }}"></div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <div class="welcome">
+                <h1>Where should we begin?</h1>
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- ================= INPUT ================= -->
+
+        <div class="input-bar">
+
+            <button class="upload" onclick="uploadImage()">+</button>
+
+            <div class="input-wrapper">
+
+                <!-- IMAGE PREVIEW -->
+                <div id="image-preview" class="image-preview hidden">
+                    <img id="preview-img">
+                    <span class="remove-img" onclick="removeImage()">✕</span>
+                </div>
+
+                <input id="message-input"
+                       type="text"
+                       placeholder="Ask anything"
+                       autocomplete="off">
+
+            </div>
+
+            <button class="send" onclick="sendMessage()">➤</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= JS ================= -->
+
+<script>
+    const CHAT_ID = {{ active_chat | default(None) | tojson }};
+</script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+document.querySelectorAll(".md-content").forEach(el => {
+    const text = el.getAttribute("data-content")
+    el.innerHTML = marked.parse(text)
+})
+</script>
+</body>
+</html>
